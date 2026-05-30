@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图片工具箱</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:#f0f2f5;color:#2d3436;min-height:100vh;}
+.container{max-width:1200px;margin:0 auto;padding:30px 20px;}
+header{text-align:center;margin-bottom:30px;}
+h1{font-size:32px;font-weight:700;}
+h1 span{color:#e67e22;}
+.badge{display:inline-block;background:#d5f5e3;color:#1e8449;padding:4px 14px;border-radius:20px;font-size:12px;margin-top:10px;}
+.tabs{display:flex;justify-content:center;gap:10px;margin-bottom:30px;}
+.tab-btn{padding:10px 28px;border:2px solid #a3e4b5;border-radius:24px;background:transparent;color:#2d3436;cursor:pointer;font-size:15px;font-weight:600;transition:all 0.3s;}
+.tab-btn:hover{border-color:#e67e22;}
+.tab-btn.active{background:linear-gradient(135deg,#e67e22,#d4838a);border-color:transparent;color:white;}
+.tab-panel{display:none;}.tab-panel.active{display:block;}
+.main-grid{display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start;}
+.panel{background:white;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,0.06);position:sticky;top:20px;}
+.panel-section{margin-bottom:22px;}
+.panel-label{font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;}
+.upload-zone{border:2px dashed #d1d5db;border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;transition:all 0.3s;background:#fafbfc;}
+.upload-zone:hover,.upload-zone.dragover{border-color:#e67e22;background:#fef3e2;}
+.upload-zone.has-file{border-style:solid;border-color:#27ae60;background:#eafaf1;}
+.upload-icon{font-size:36px;margin-bottom:8px;}
+.upload-text{font-size:14px;color:#6b7280;}
+.upload-hint{font-size:12px;color:#9ca3af;}
+.file-name{font-size:13px;color:#1e8449;font-weight:500;margin-top:8px;word-break:break-all;}
+input[type="file"]{display:none;}
+.size-row{display:flex;gap:10px;align-items:center;}
+.size-input-group{flex:1;}
+.size-input-group label{display:block;font-size:12px;color:#6b7280;margin-bottom:4px;}
+.input-field{width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:14px;outline:none;transition:border-color 0.2s;}
+.input-field:focus{border-color:#e67e22;box-shadow:0 0 0 3px rgba(230,126,34,0.1);}
+.lock-btn{width:36px;height:36px;border:1.5px solid #e5e7eb;border-radius:9px;background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:18px;flex-shrink:0;transition:all 0.2s;}
+.lock-btn:hover{border-color:#e67e22;}
+.lock-btn.locked{background:#e67e22;border-color:#e67e22;color:white;}
+.info-bar{display:flex;justify-content:space-between;padding:10px 14px;background:#fafbfc;border-radius:10px;font-size:13px;color:#6b7280;}
+.info-bar strong{color:#2d3436;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.info-card{background:#fafbfc;border-radius:10px;padding:12px;text-align:center;}
+.info-card-label{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.04em;}
+.info-card-value{font-size:16px;font-weight:700;}
+.compare-bar-wrap{margin-top:12px;}
+.compare-bar{height:8px;border-radius:4px;background:#e5e7eb;overflow:hidden;margin-top:6px;}
+.compare-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#27ae60,#2ecc71);transition:width 0.5s ease;width:0%;}
+.saved-text{text-align:center;font-size:12px;font-weight:600;margin-top:6px;color:#27ae60;min-height:16px;}
+.slider-wrap label{display:flex;justify-content:space-between;font-size:12px;color:#6b7280;margin-bottom:6px;}
+.slider-wrap label span:last-child{color:#2d3436;font-weight:700;}
+input[type="range"]{width:100%;height:5px;border-radius:3px;background:#e5e7eb;-webkit-appearance:none;appearance:none;outline:none;cursor:pointer;}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#e67e22;cursor:pointer;box-shadow:0 2px 6px rgba(230,126,34,0.3);}
+.format-select{width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:14px;background:white;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+.format-select:focus{border-color:#e67e22;}
+.btn-group{display:flex;flex-direction:column;gap:8px;}
+.btn{padding:11px 16px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-primary{background:linear-gradient(135deg,#e67e22,#d4838a);color:white;box-shadow:0 4px 14px rgba(230,126,34,0.25);}
+.btn-primary:hover{transform:translateY(-1px);}
+.btn-secondary{background:#f0f2f5;color:#2d3436;border:1.5px solid #e5e7eb;}
+.btn-secondary:hover{border-color:#e67e22;color:#e67e22;}
+.preview-area{background:white;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,0.06);min-height:500px;display:flex;flex-direction:column;}
+.preview-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.preview-title{font-size:15px;font-weight:600;}
+.preview-meta{font-size:13px;color:#6b7280;background:#f0f2f5;padding:4px 10px;border-radius:8px;}
+.preview-canvas-wrap{flex:1;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#f0f0f0 0% 25%,white 0% 50%) 50%/20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;background-size:20px 20px;border-radius:12px;min-height:400px;}
+#previewCanvas{display:none;max-width:100%;max-height:460px;image-rendering:-webkit-optimize-contrast;}
+#previewImg{display:none;max-width:100%;max-height:460px;image-rendering:-webkit-optimize-contrast;}
+.empty-state{text-align:center;color:#9ca3af;padding:50px 20px;}
+.empty-state .icon{font-size:48px;opacity:0.4;margin-bottom:12px;}
+@media(max-width:860px){.main-grid{grid-template-columns:1fr;}.panel{position:static;}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1><span>🖼️ 图片工具箱</span></h1>
+<p style="color:#6b7280;font-size:14px;margin-top:4px;">调整尺寸 · 压缩文件 · 纯浏览器处理</p>
+<div class="badge">🔒 本地处理，图片不上传服务器</div>
+</header>
+<div class="tabs">
+<button class="tab-btn active" data-tab="resize">🔧 调整尺寸</button>
+<button class="tab-btn" data-tab="compress">📦 压缩文件</button>
+</div>
+
+<!-- 调整尺寸 -->
+<div class="tab-panel active" id="panel-resize">
+<div class="main-grid">
+<aside class="panel">
+<div class="panel-section">
+<div class="panel-label">选择图片</div>
+<div class="upload-zone" id="uzR">
+<div class="upload-icon">📁</div>
+<div class="upload-text">点击或拖拽上传</div>
+<div class="upload-hint">JPG / PNG / WebP</div>
+<div class="file-name" id="fnR"></div>
+<input type="file" id="fiR" accept="image/*">
+</div>
+</div>
+<div class="panel-section" id="origR" style="display:none;">
+<div class="panel-label">原始尺寸</div>
+<div class="info-bar"><span><strong id="oWR">—</strong> × <strong id="oHR">—</strong> px</span><span id="oSzR"></span></div>
+</div>
+<div class="panel-section" id="tgtR" style="display:none;">
+<div class="panel-label">目标尺寸（实时预览）</div>
+<div class="size-row">
+<div class="size-input-group"><label>宽度</label><input type="number" class="input-field" id="targetW" min="1" max="20000"></div>
+<button class="lock-btn locked" id="lockBtn" title="锁定比例">🔗</button>
+<div class="size-input-group"><label>高度</label><input type="number" class="input-field" id="targetH" min="1" max="20000"></div>
+</div>
+</div>
+<div class="panel-section" id="outR" style="display:none;">
+<div class="panel-label">输出设置</div>
+<select class="format-select" id="fmtR" style="margin-bottom:10px;"><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option></select>
+<div class="slider-wrap" id="qWrapR"><label>画质：<span id="qValR">92%</span></label><input type="range" id="qSliderR" min="10" max="100" value="92"></div>
+</div>
+<div class="panel-section btn-group" id="actR" style="display:none;">
+<button class="btn btn-primary" id="dlR">⬇️ 下载</button>
+<button class="btn btn-secondary" id="rstR">🔄 重新选择</button>
+</div>
+</aside>
+<main class="preview-area">
+<div class="preview-header"><div class="preview-title">👁️ 实时预览</div><div class="preview-meta" id="prevDR">等待上传...</div></div>
+<div class="preview-canvas-wrap">
+<div class="empty-state" id="esR"><div class="icon">🖼️</div><p>上传图片开始调整</p></div>
+<canvas id="previewCanvas"></canvas>
+</div>
+</main>
+</div>
+</div>
+
+<!-- 压缩文件 -->
+<div class="tab-panel" id="panel-compress">
+<div class="main-grid">
+<aside class="panel">
+<div class="panel-section">
+<div class="panel-label">选择图片</div>
+<div class="upload-zone" id="uzC">
+<div class="upload-icon">📁</div>
+<div class="upload-text">点击或拖拽上传</div>
+<div class="upload-hint">JPG / PNG / WebP</div>
+<div class="file-name" id="fnC"></div>
+<input type="file" id="fiC" accept="image/*">
+</div>
+</div>
+<div class="panel-section" id="origC" style="display:none;">
+<div class="panel-label">原始信息</div>
+<div class="info-grid">
+<div class="info-card"><div class="info-card-label">尺寸</div><div class="info-card-value" id="oDimsC">—</div></div>
+<div class="info-card"><div class="info-card-label">大小</div><div class="info-card-value" id="oSzC">—</div></div>
+</div>
+</div>
+<div class="panel-section" id="setC" style="display:none;">
+<div class="panel-label">压缩设置</div>
+<select class="format-select" id="fmtC" style="margin-bottom:10px;"><option value="jpeg">JPEG</option><option value="webp">WebP</option><option value="png">PNG</option></select>
+<div class="slider-wrap"><label>画质：<span id="qValC">80%</span></label><input type="range" id="qSliderC" min="10" max="100" value="80"></div>
+</div>
+<div class="panel-section" id="resC" style="display:none;">
+<div class="panel-label">压缩结果</div>
+<div class="info-grid">
+<div class="info-card"><div class="info-card-label">压缩后</div><div class="info-card-value" style="color:#27ae60;" id="nSzC">—</div></div>
+<div class="info-card"><div class="info-card-label">压缩比</div><div class="info-card-value" style="color:#e67e22;" id="cRatioC">—</div></div>
+</div>
+<div class="compare-bar-wrap">
+<div class="compare-bar"><div class="compare-bar-fill" id="cFillC"></div></div>
+<div class="saved-text" id="savedC"></div>
+</div>
+</div>
+<div class="panel-section btn-group" id="actC" style="display:none;">
+<button class="btn btn-primary" id="dlC">⬇️ 下载压缩图</button>
+<button class="btn btn-secondary" id="rstC">🔄 重新选择</button>
+</div>
+</aside>
+<main class="preview-area">
+<div class="preview-header"><div class="preview-title">👁️ 原图预览（尺寸不变）</div><div class="preview-meta" id="prevMC">等待上传...</div></div>
+<div class="preview-canvas-wrap">
+<div class="empty-state" id="esC"><div class="icon">🖼️</div><p>上传图片开始压缩</p></div>
+<img id="previewImg" alt="preview">
+</div>
+</main>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ===== State =====
+  var imgR = null, imgC = null;
+  var origW = 0, origH = 0, origBytes = 0;
+  var aspect = 1, locked = true;
+  var compUrl = null, compBytes = 0, debounceT = null;
+
+  // ===== Tab switch =====
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  for (var i = 0; i < tabBtns.length; i++) {
+    (function(btn){
+      btn.addEventListener("click", function(){
+        var allB = document.querySelectorAll(".tab-btn");
+        for (var j = 0; j < allB.length; j++) allB[j].classList.remove("active");
+        var allP = document.querySelectorAll(".tab-panel");
+        for (var k = 0; k < allP.length; k++) allP[k].classList.remove("active");
+        btn.classList.add("active");
+        var panel = document.getElementById("panel-" + btn.getAttribute("data-tab"));
+        if (panel) panel.classList.add("active");
+      });
+    })(tabBtns[i]);
+  }
+
+  // ===== Upload =====
+  function handleFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    origBytes = file.size;
+    var rd = new FileReader();
+    rd.onload = function(e) {
+      var dataUrl = e.target.result;
+      var img = new Image();
+      img.onload = function() {
+        imgR = img;
+        imgC = img;
+        origW = img.naturalWidth;
+        origH = img.naturalHeight;
+        aspect = origW / origH;
+
+        // File name
+        document.getElementById("fnR").textContent = file.name + " (" + fmtB(origBytes) + ")";
+        document.getElementById("fnC").textContent = file.name + " (" + fmtB(origBytes) + ")";
+        document.getElementById("uzR").classList.add("has-file");
+        document.getElementById("uzC").classList.add("has-file");
+
+        // Resize tab
+        document.getElementById("oWR").textContent = origW;
+        document.getElementById("oHR").textContent = origH;
+        document.getElementById("oSzR").textContent = fmtB(origBytes);
+        document.getElementById("origR").style.display = "block";
+        document.getElementById("tgtR").style.display = "block";
+        document.getElementById("outR").style.display = "block";
+        document.getElementById("actR").style.display = "flex";
+        document.getElementById("targetW").value = origW;
+        document.getElementById("targetH").value = origH;
+        renderPreview();
+
+        // Compress tab
+        document.getElementById("oDimsC").textContent = origW + " × " + origH + " px";
+        document.getElementById("oSzC").textContent = fmtB(origBytes);
+        document.getElementById("origC").style.display = "block";
+        document.getElementById("setC").style.display = "block";
+        document.getElementById("actC").style.display = "flex";
+        document.getElementById("previewImg").src = dataUrl;
+        document.getElementById("previewImg").style.display = "block";
+        document.getElementById("esC").style.display = "none";
+        document.getElementById("prevMC").textContent = origW + " × " + origH + " | " + fmtB(origBytes);
+        doCompress();
+      };
+      img.src = dataUrl;
+    };
+    rd.readAsDataURL(file);
+  }
+
+  // Wire upload zones
+  ["uzR","uzC"].forEach(function(id){
+    var zone = document.getElementById(id);
+    var inpId = id === "uzR" ? "fiR" : "fiC";
+    zone.addEventListener("click", function(){ document.getElementById(inpId).click(); });
+    zone.addEventListener("dragover", function(e){ e.preventDefault(); zone.classList.add("dragover"); });
+    zone.addEventListener("dragleave", function(){ zone.classList.remove("dragover"); });
+    zone.addEventListener("drop", function(e){
+      e.preventDefault(); zone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+  });
+  document.getElementById("fiR").addEventListener("change", function(){ if(this.files[0]) handleFile(this.files[0]); });
+  document.getElementById("fiC").addEventListener("change", function(){ if(this.files[0]) handleFile(this.files[0]); });
+
+  // ===== Resize preview =====
+  var cv = document.getElementById("previewCanvas");
+  var cx = cv.getContext("2d");
+
+  function renderPreview() {
+    if (!imgR) return;
+    var w = Math.max(1, parseInt(document.getElementById("targetW").value) || origW);
+    var h = Math.max(1, parseInt(document.getElementById("targetH").value) || origH);
+    cv.width = w;
+    cv.height = h;
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = "high";
+    cx.drawImage(imgR, 0, 0, w, h);
+    document.getElementById("esR").style.display = "none";
+    cv.style.display = "block";
+    document.getElementById("prevDR").textContent = w + " × " + h + " px";
+  }
+
+  function onRz() {
+    clearTimeout(debounceT);
+    debounceT = setTimeout(renderPreview, 100);
+  }
+
+  document.getElementById("targetW").addEventListener("input", function(){
+    if (locked && imgR) {
+      var v = parseInt(this.value) || 0;
+      if (v > 0) document.getElementById("targetH").value = Math.round(v / aspect);
+    }
+    onRz();
+  });
+  document.getElementById("targetH").addEventListener("input", function(){
+    if (locked && imgR) {
+      var v = parseInt(this.value) || 0;
+      if (v > 0) document.getElementById("targetW").value = Math.round(v * aspect);
+    }
+    onRz();
+  });
+
+  document.getElementById("lockBtn").addEventListener("click", function(){
+    locked = !locked;
+    document.getElementById("lockBtn").classList.toggle("locked", locked);
+  });
+
+  document.getElementById("fmtR").addEventListener("change", function(){
+    document.getElementById("qWrapR").style.display = this.value === "png" ? "none" : "block";
+  });
+  document.getElementById("qSliderR").addEventListener("input", function(){
+    document.getElementById("qValR").textContent = this.value + "%";
+  });
+
+  // Download resize
+  document.getElementById("dlR").addEventListener("click", function(){
+    if (!imgR) return;
+    var fmt = document.getElementById("fmtR").value;
+    var mime = fmt === "png" ? "image/png" : fmt === "webp" ? "image/webp" : "image/jpeg";
+    var ext = fmt === "jpeg" ? "jpg" : fmt;
+    var q = parseInt(document.getElementById("qSliderR").value) / 100;
+    var w = Math.max(1, parseInt(document.getElementById("targetW").value) || origW);
+    var h = Math.max(1, parseInt(document.getElementById("targetH").value) || origH);
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var x = c.getContext("2d");
+    x.imageSmoothingEnabled = true;
+    x.imageSmoothingQuality = "high";
+    x.drawImage(imgR, 0, 0, w, h);
+    var a = document.createElement("a");
+    a.download = "resized_" + w + "x" + h + "." + ext;
+    a.href = c.toDataURL(mime, q);
+    a.click();
+  });
+
+  // ===== Compress =====
+  function doCompress() {
+    if (!imgC) return;
+    var fmt = document.getElementById("fmtC").value;
+    var mime = fmt === "png" ? "image/png" : fmt === "webp" ? "image/webp" : "image/jpeg";
+    var q = parseInt(document.getElementById("qSliderC").value) / 100;
+    var c = document.createElement("canvas");
+    c.width = origW; c.height = origH;
+    var x = c.getContext("2d");
+    x.imageSmoothingEnabled = true;
+    x.imageSmoothingQuality = "high";
+    x.drawImage(imgC, 0, 0);
+    compUrl = c.toDataURL(mime, q);
+    compBytes = Math.round((compUrl.length - compUrl.indexOf(",") - 1) * 0.75);
+
+    document.getElementById("nSzC").textContent = fmtB(compBytes);
+    var ratio = ((1 - compBytes / origBytes) * 100).toFixed(1);
+    document.getElementById("cRatioC").textContent = ratio + "%";
+    var fp = Math.max(5, Math.min(100, compBytes / origBytes * 100));
+    document.getElementById("cFillC").style.width = fp + "%";
+    var saved = origBytes - compBytes;
+    if (saved > 0) {
+      document.getElementById("savedC").textContent = "🎉 节省了 " + fmtB(saved);
+      document.getElementById("savedC").style.color = "#27ae60";
+    } else {
+      document.getElementById("savedC").textContent = "⚠️ 文件变大，建议调低画质";
+      document.getElementById("savedC").style.color = "#e67e22";
+    }
+    document.getElementById("resC").style.display = "block";
+  }
+
+  document.getElementById("fmtC").addEventListener("change", function(){
+    document.getElementById("setC").querySelector(".slider-wrap").style.display = this.value === "png" ? "none" : "block";
+    doCompress();
+  });
+  document.getElementById("qSliderC").addEventListener("input", function(){
+    document.getElementById("qValC").textContent = this.value + "%";
+    doCompress();
+  });
+
+  // Download compress
+  document.getElementById("dlC").addEventListener("click", function(){
+    if (!compUrl) return;
+    var fmt = document.getElementById("fmtC").value;
+    var ext = fmt === "jpeg" ? "jpg" : fmt;
+    var a = document.createElement("a");
+    a.download = "compressed_" + document.getElementById("qSliderC").value + "q." + ext;
+    a.href = compUrl;
+    a.click();
+  });
+
+  // ===== Reset =====
+  function resetAll() {
+    imgR = null; imgC = null; compUrl = null;
+    ["fnR","fnC"].forEach(function(id){ document.getElementById(id).textContent = ""; });
+    ["uzR","uzC"].forEach(function(id){ document.getElementById(id).classList.remove("has-file"); });
+    document.getElementById("fiR").value = "";
+    document.getElementById("fiC").value = "";
+    ["origR","tgtR","outR","actR"].forEach(function(id){ document.getElementById(id).style.display = "none"; });
+    ["origC","setC","resC","actC"].forEach(function(id){ document.getElementById(id).style.display = "none"; });
+    document.getElementById("esR").style.display = "block";
+    cv.style.display = "none";
+    document.getElementById("prevDR").textContent = "等待上传...";
+    document.getElementById("esC").style.display = "block";
+    document.getElementById("previewImg").style.display = "none";
+    document.getElementById("prevMC").textContent = "等待上传...";
+    document.getElementById("cFillC").style.width = "0%";
+    document.getElementById("savedC").textContent = "";
+  }
+  document.getElementById("rstR").addEventListener("click", resetAll);
+  document.getElementById("rstC").addEventListener("click", resetAll);
+
+  // ===== Utils =====
+  function fmtB(b) {
+    if (b < 1024) return b + " B";
+    if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+    return (b / 1048576).toFixed(2) + " MB";
+  }
+
+})();
+</script>
+</body>
+</html>
